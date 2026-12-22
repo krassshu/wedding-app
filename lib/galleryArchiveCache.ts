@@ -7,6 +7,7 @@ import path from "node:path";
 import { Readable } from "node:stream";
 import { finished } from "node:stream/promises";
 import archiver from "archiver";
+import { ensureArchiveSpace } from "@/lib/galleryArchiveStorage";
 import type { ArchiveFile } from "@/lib/archiveParts";
 import { internalObjectUrl } from "@/lib/adminSupabase";
 
@@ -82,6 +83,8 @@ async function buildArchive(files: ArchiveFile[], state: GalleryArchiveState): P
   const output = createWriteStream(temporaryPath, { flags: "wx" });
   const archive = archiver("zip", { store: true, forceZip64: true });
   const outputFinished = finished(output);
+  // Handle an early disk-write failure even while a source is still being read.
+  void outputFinished.catch(() => undefined);
   archive.on("error", (error) => output.destroy(error));
   archive.pipe(output);
 
@@ -123,7 +126,7 @@ async function buildArchive(files: ArchiveFile[], state: GalleryArchiveState): P
   }
 }
 
-export async function prepareGalleryArchive(
+async function prepareGalleryArchiveUnlocked(
   files: ArchiveFile[],
 ): Promise<GalleryArchiveState> {
   const id = archiveId(files);
@@ -144,6 +147,8 @@ export async function prepareGalleryArchive(
     return { ...activeState };
   }
 
+  await ensureArchiveSpace(ARCHIVE_DIR, totalBytes, files.length);
+
   const state: GalleryArchiveState = {
     id,
     status: "building",
@@ -156,6 +161,14 @@ export async function prepareGalleryArchive(
     activeBuild = null;
   });
   return { ...state };
+}
+
+// Serialize preparation so disk cleanup never races another request's new build.
+let preparation: Promise<unknown> = Promise.resolve();
+export function prepareGalleryArchive(files: ArchiveFile[]): Promise<GalleryArchiveState> {
+  const next = preparation.then(() => prepareGalleryArchiveUnlocked(files));
+  preparation = next.catch(() => undefined);
+  return next;
 }
 
 export async function galleryArchiveStatus(id: string): Promise<GalleryArchiveState | null> {

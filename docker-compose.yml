@@ -1,7 +1,14 @@
 name: wedding-app
 
+x-bounded-logging: &bounded-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   db:
+    logging: *bounded-logging
     image: supabase/postgres:15.8.1.060
     restart: unless-stopped
     environment:
@@ -20,6 +27,7 @@ services:
       retries: 20
 
   rest:
+    logging: *bounded-logging
     image: postgrest/postgrest:v12.2.3
     restart: unless-stopped
     depends_on:
@@ -33,6 +41,7 @@ services:
       PGRST_DB_USE_LEGACY_GUCS: "false"
 
   imgproxy:
+    logging: *bounded-logging
     image: darthsim/imgproxy:v3.8.0
     restart: unless-stopped
     environment:
@@ -45,6 +54,7 @@ services:
       - storage-data:/var/lib/storage
 
   storage:
+    logging: *bounded-logging
     image: supabase/storage-api:v1.14.5
     restart: unless-stopped
     depends_on:
@@ -75,6 +85,7 @@ services:
       retries: 30
 
   db-init:
+    logging: *bounded-logging
     image: postgres:16-bookworm
     depends_on:
       db:
@@ -93,6 +104,7 @@ services:
     restart: "no"
 
   storage-init:
+    logging: *bounded-logging
     image: postgres:16-bookworm
     depends_on:
       db:
@@ -117,6 +129,7 @@ services:
     restart: "no"
 
   storage-monitor:
+    logging: *bounded-logging
     image: alpine:3.22
     restart: unless-stopped
     depends_on:
@@ -139,6 +152,7 @@ services:
       retries: 2
 
   gateway:
+    logging: *bounded-logging
     image: nginx:1.27-bookworm
     restart: unless-stopped
     depends_on:
@@ -153,6 +167,7 @@ services:
       - "127.0.0.1:${GATEWAY_PORT:-8000}:8000"
 
   web:
+    logging: *bounded-logging
     build:
       context: .
       dockerfile: Dockerfile

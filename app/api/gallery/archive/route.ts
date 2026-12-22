@@ -1,3 +1,4 @@
+import { ArchiveSpaceError } from "@/lib/galleryArchiveStorage";
 import { adminConfigured, adminListArchiveFiles } from "@/lib/adminSupabase";
 import {
   galleryArchiveResponse,
@@ -54,7 +55,13 @@ export async function POST(req: Request) {
 
   if (files.length === 0) return textResponse("Galeria jest jeszcze pusta.", 404);
 
-  return Response.json(await prepareGalleryArchive(files), {
-    headers: { "Cache-Control": "private, no-store" },
-  });
+  try {
+    return Response.json(await prepareGalleryArchive(files), {
+      headers: { "Cache-Control": "private, no-store" },
+    });
+  } catch (error) {
+    if (error instanceof ArchiveSpaceError) return textResponse(error.message, 503, 60);
+    console.error("[gallery/archive] przygotowanie nie powiodło się", error);
+    return textResponse("Nie udało się przygotować archiwum. Spróbuj ponownie później.", 503, 60);
+  }
 }

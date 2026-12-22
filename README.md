@@ -94,3 +94,14 @@ Edytuj `app/data/bingo.json`:
 ```
 
 `id` jest używane w nazwach plików, więc nie zmieniaj go po starcie wesela.
+
+## Miejsce na archiwa i logi
+
+Tworzenie ZIP-a wymaga miejsca na całe archiwum, narzut formatu i co najmniej
+5 GiB zapasu dla bazy i nowych zdjęć. W razie potrzeby aplikacja usuwa najstarsze
+ZIP-y z cache przed rozpoczęciem budowy. Jeśli miejsca nadal brakuje, zwraca
+czytelny komunikat zamiast rozpoczynać zapis. Przed nową budową sprząta też
+własne pliki tymczasowe pozostałe po przerwanym procesie.
+
+Konfiguracja Compose ogranicza logi każdego kontenera do trzech plików po 10 MB.
+Zmiana ustawień logowania istniejącego kontenera wymaga jego odtworzenia.
