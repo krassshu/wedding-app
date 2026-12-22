@@ -24,7 +24,7 @@ Upload korzysta z protokołu TUS:
 - maksymalny rozmiar pliku to 90 MiB (bezpiecznie poniżej limitu Cloudflare Free),
 - docelowa nazwa jest zapisywana razem z lokalną kolejką, więc ponowienie nie tworzy
   nowego obiektu,
-- każdy upload wymaga krótkotrwałego podpisu wydanego po podaniu kodu weselnego,
+- każdy upload otrzymuje automatycznie krótkotrwały podpis przypisany do jednej ścieżki pliku; kod gościa nie jest wymagany,
 - nginx ogranicza pik do 30 równoległych fragmentów i zwraca 429 do automatycznego
   ponowienia.
 
@@ -60,15 +60,15 @@ ale nie były wystawione bezpośrednio w sieci.
 
 Usługa `storage-init` czeka na migracje Storage API, tworzy publiczny bucket `photos`
 i polityki RLS. Odczyt galerii jest publiczny, ale zapis wymaga krótkotrwałego tokenu
-wydawanego po podaniu kodu weselnego i związanego dokładnie z jedną ścieżką pliku.
+wydawanego automatycznie i związanego dokładnie z jedną ścieżką pliku.
+Galeria, pobieranie i dodawanie zdjęć są dostępne bez logowania. Panel administratora
+i jego API nadal wymagają osobnego hasła i sesji administratora.
 
 Klucze w `.env.example` są developerskie. Przed wystawieniem na świat wygeneruj własny
 `JWT_SECRET` oraz nowe `ANON_KEY` i `SERVICE_ROLE_KEY`.
 
 Ustaw również własne, różne wartości:
 
-- `UPLOAD_GUEST_CODE` — krótki kod przekazany gościom,
-- `UPLOAD_SESSION_SECRET` — losowy sekret minimum 32 znaki,
 - `ADMIN_PASSWORD` i `ADMIN_SESSION_SECRET`,
 - opcjonalnie `DISK_ALERT_WEBHOOK_URL` — webhook Slack/Discord dla alarmu o dysku.
 

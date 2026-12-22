@@ -63,7 +63,7 @@ export default function GalleryArchiveDownload() {
       setProgress("Pobieranie rozpoczęte");
       const link = document.createElement("a");
       link.href = `/api/gallery/archive?download=1&id=${encodeURIComponent(state.id)}`;
-      link.download = "wesele-ania-oskar.zip";
+      link.download = "wesele-aleksandra-lukasz.zip";
       document.body.appendChild(link);
       link.click();
       link.remove();

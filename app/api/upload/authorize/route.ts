@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { clientIp, takeRateLimit } from "@/lib/rateLimit";
-import { createUploadJwt, hasUploadAccess } from "@/lib/uploadAuth";
+import { createUploadJwt } from "@/lib/uploadAuth";
 import { PHOTOS_BUCKET, isValidUploadDescriptor } from "@/lib/uploadPolicy";
 
 export const runtime = "nodejs";
@@ -29,10 +29,6 @@ async function objectAlreadyStored(path: string, expectedSize: number): Promise<
 }
 
 export async function POST(req: Request) {
-  if (!(await hasUploadAccess())) {
-    return NextResponse.json({ error: "Podaj kod weselny." }, { status: 401 });
-  }
-
   // Limit jest wysoki celowo: goście za NAT-em współdzielą jeden adres IP.
   const rate = takeRateLimit(`upload-ticket:${clientIp(req)}`, 600, 10 * 60 * 1000);
   if (!rate.allowed) {

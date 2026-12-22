@@ -3,7 +3,6 @@ import {
   ConfigError,
   HttpError,
   NetworkError,
-  UploadAuthError,
   UploadValidationError,
 } from "@/lib/errors";
 import {
@@ -134,10 +133,6 @@ async function uploadToken(path: string, file: File): Promise<string | null> {
   }
 
   const text = await response.text().catch(() => "");
-  if (response.status === 401) {
-    window.dispatchEvent(new Event("upload-auth-required"));
-    throw new UploadAuthError();
-  }
   if (!response.ok) {
     throw new HttpError(response.status, errorMessageFrom(text, response.status));
   }

@@ -211,7 +211,7 @@ export async function galleryArchiveResponse(id: string, request: Request): Prom
   const headers = new Headers({
     "Accept-Ranges": "bytes",
     "Cache-Control": "private, no-store",
-    "Content-Disposition": 'attachment; filename="wesele-ania-oskar.zip"',
+    "Content-Disposition": 'attachment; filename="wesele-aleksandra-lukasz.zip"',
     "Content-Length": String(end - start + 1),
     "Content-Type": "application/zip",
     ETag: `"${id}"`,

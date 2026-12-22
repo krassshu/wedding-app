@@ -7,7 +7,7 @@ export default function Header() {
         href="/"
         className="block text-center font-script text-3xl sm:text-4xl text-foreground"
       >
-        Wesele Ani i Oskara
+        Wesele Aleksandry i Łukasza
       </Link>
     </header>
   );

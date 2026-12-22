@@ -4,7 +4,6 @@ import {
   galleryArchiveStatus,
   prepareGalleryArchive,
 } from "@/lib/galleryArchiveCache";
-import { hasUploadAccess } from "@/lib/uploadAuth";
 import { clientIp, takeRateLimit } from "@/lib/rateLimit";
 
 export const runtime = "nodejs";
@@ -17,9 +16,6 @@ function textResponse(message: string, status: number, retryAfter?: number): Res
 }
 
 export async function GET(req: Request) {
-  if (!(await hasUploadAccess())) {
-    return textResponse("Podaj kod weselny, aby pobrać archiwum.", 401);
-  }
   const id = new URL(req.url).searchParams.get("id") ?? "";
   const download = new URL(req.url).searchParams.get("download") === "1";
 
@@ -35,9 +31,6 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  if (!(await hasUploadAccess())) {
-    return textResponse("Podaj kod weselny, aby pobrać archiwum.", 401);
-  }
   if (!adminConfigured()) {
     return textResponse("Serwer zdjęć nie jest skonfigurowany.", 503);
   }

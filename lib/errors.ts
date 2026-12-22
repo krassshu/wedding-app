@@ -39,14 +39,6 @@ export class ConfigError extends Error {
   }
 }
 
-/** Sesja gościa wygasła — kolejka ma poczekać na ponowne podanie kodu. */
-export class UploadAuthError extends Error {
-  constructor(message = "Podaj kod weselny, aby wysłać pliki.") {
-    super(message);
-    this.name = "UploadAuthError";
-  }
-}
-
 export function formatBytes(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes <= 0) return "0 MB";
   const mb = bytes / (1024 * 1024);
@@ -140,11 +132,7 @@ export function describeError(
   err: unknown,
   fallback = "Coś poszło nie tak. Spróbuj ponownie.",
 ): string {
-  if (
-    err instanceof UploadValidationError ||
-    err instanceof ConfigError ||
-    err instanceof UploadAuthError
-  ) {
+  if (err instanceof UploadValidationError || err instanceof ConfigError) {
     return err.message;
   }
 

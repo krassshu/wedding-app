@@ -5,8 +5,8 @@
   --foreground: #2f2f2f;
   --muted: #6b6b6b;
   --line: #e5e5e5;
-  --plum: #93307f;
-  --plum-dark: #6b1f5d;
+  --plum: #2563eb;
+  --plum-dark: #1e40af;
 }
 
 @theme inline {

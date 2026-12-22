@@ -2,7 +2,6 @@ import {
   describeError,
   HttpError,
   isNetworkError,
-  UploadAuthError,
   UploadValidationError,
   validateUploadFile,
 } from "@/lib/errors";
@@ -308,14 +307,6 @@ async function flushUnlocked(): Promise<void> {
         emit();
         void forgetItem(item.id);
       } catch (err) {
-        if (err instanceof UploadAuthError) {
-          const waiting: QueueItem = { ...item, error: describeError(err) };
-          items = items.map((it) => (it.id === item.id ? waiting : it));
-          await persistItem(waiting);
-          emit();
-          break;
-        }
-
         const networkError = isNetworkError(err);
         const attempts = item.attempts + 1;
         const next: QueueItem = {
@@ -445,7 +436,6 @@ export async function initQueue(): Promise<void> {
     void flush();
   });
   window.addEventListener("offline", () => emit());
-  window.addEventListener("upload-auth-granted", () => void flush());
 
   window.setInterval(() => {
     if (navigator.onLine && items.some((it) => it.status === "pending")) void flush();
