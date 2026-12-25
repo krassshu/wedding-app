@@ -1,5 +1,4 @@
-import FolderGrid from "@/app/components/gallery/FolderGrid";
-import SectionTitle from "@/app/components/ui/SectionTitle";
+import FolderPhotos from "@/app/components/gallery/FolderPhotos";
 
 export const metadata = {
   title: "Galeria",
@@ -7,12 +6,11 @@ export const metadata = {
 
 export default function GalleryPage() {
   return (
-    <div className="flex flex-col gap-4 pt-2">
-      <SectionTitle
-        title="Galeria"
-        subtitle="Wybierz folder, żeby zobaczyć zdjęcia"
-      />
-      <FolderGrid />
-    </div>
+    <FolderPhotos
+      slug="wszystkie"
+      title="Galeria"
+      subtitle="Wszystkie zdjęcia dodane przez gości"
+      showBackLink={false}
+    />
   );
 }

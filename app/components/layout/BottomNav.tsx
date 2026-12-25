@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 
 const items = [
   { href: "/", label: "Zdjęcie", Icon: Camera },
-  { href: "/bingo", label: "Bingo", Icon: Gamepad2 },
+  { href: "/bingo", label: "Bingo", Icon: Gamepad2, hidden: true },
   { href: "/galeria", label: "Galeria", Icon: Images },
 ];
 
@@ -16,7 +16,7 @@ export default function BottomNav() {
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-40 w-full border-t border-line bg-background">
       <ul className="mx-auto flex w-full max-w-2xl">
-        {items.map(({ href, label, Icon }) => {
+        {items.filter((item) => !item.hidden).map(({ href, label, Icon }) => {
           const active =
             href === "/" ? pathname === "/" : pathname.startsWith(href);
 

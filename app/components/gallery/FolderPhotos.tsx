@@ -19,12 +19,14 @@ type FolderPhotosProps = {
   slug: "wszystkie" | "bingo";
   title: string;
   subtitle: string;
+  showBackLink?: boolean;
 };
 
 export default function FolderPhotos({
   slug,
   title,
   subtitle,
+  showBackLink = true,
 }: FolderPhotosProps) {
   const { completedAt } = useUploadQueue();
   const hydrated = useHydrated();
@@ -32,7 +34,7 @@ export default function FolderPhotos({
   if (!hydrated) {
     return (
       <div className="flex flex-col gap-4 pt-2">
-        <TopBar />
+        <TopBar showBackLink={showBackLink} />
         <SectionTitle title={title} subtitle={subtitle} />
         <PhotoGridSkeleton count={PHOTOS_PAGE_SIZE} />
       </div>
@@ -46,25 +48,27 @@ export default function FolderPhotos({
       refreshToken={completedAt}
       title={title}
       subtitle={subtitle}
+      showBackLink={showBackLink}
     />
   );
 }
 
 type TopBarProps = {
+  showBackLink: boolean;
   refreshing?: boolean;
   onRefresh?: () => void;
 };
 
-function TopBar({ refreshing, onRefresh }: TopBarProps) {
+function TopBar({ refreshing, onRefresh, showBackLink }: TopBarProps) {
   return (
-    <div className="flex items-center justify-between">
-      <Link
+    <div className="flex items-center justify-end">
+      {showBackLink ? <Link
         href="/galeria"
-        className="inline-flex items-center gap-1 text-sm text-muted"
+        className="mr-auto inline-flex items-center gap-1 text-sm text-muted"
       >
         <ChevronLeft size={16} />
-        Foldery
-      </Link>
+        Galeria
+      </Link> : null}
 
       {onRefresh ? (
         <RefreshButton onRefresh={onRefresh} refreshing={refreshing} />
@@ -74,13 +78,14 @@ function TopBar({ refreshing, onRefresh }: TopBarProps) {
 }
 
 type PhotoFeedProps = {
+  showBackLink: boolean;
   bingoOnly: boolean;
   refreshToken: number;
   title: string;
   subtitle: string;
 };
 
-function PhotoFeed({ bingoOnly, refreshToken, title, subtitle }: PhotoFeedProps) {
+function PhotoFeed({ bingoOnly, refreshToken, title, subtitle, showBackLink }: PhotoFeedProps) {
   const cacheKey = bingoOnly ? "bingo" : "wszystkie";
   const [cached] = useState(() => readFeed(cacheKey));
 
@@ -199,7 +204,7 @@ function PhotoFeed({ bingoOnly, refreshToken, title, subtitle }: PhotoFeedProps)
 
   return (
     <div className="flex flex-col gap-4 pt-2">
-      <TopBar refreshing={refreshing} onRefresh={refresh} />
+      <TopBar refreshing={refreshing} onRefresh={refresh} showBackLink={showBackLink} />
       <SectionTitle title={title} subtitle={subtitle} />
 
       {refreshError && photos.length > 0 ? (
